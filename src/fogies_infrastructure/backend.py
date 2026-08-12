@@ -3,7 +3,7 @@
 from fogies.terraform.backend import BackendConfig, BackendOutput
 from pydantic import BaseModel
 
-TERRAFORM_BACKEND_NAME = "fogies-aws-infrastructure-backend"
+TERRAFORM_BACKEND_NAME = "fogies-infrastructure-backend"
 TERRAFORM_BACKEND_REGION = "us-west-2"
 
 # Connection pointer for terraform/'s own state.

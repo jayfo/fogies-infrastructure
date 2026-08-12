@@ -10,11 +10,11 @@ class _AwsConfig(BaseModel):
     profile: str
 
 
-class FogiesAwsInfrastructureConfig(BaseModel):
+class FogiesInfrastructureConfig(BaseModel):
     aws: _AwsConfig
 
     @staticmethod
-    def load(*, path: Path) -> "FogiesAwsInfrastructureConfig":
+    def load(*, path: Path) -> "FogiesInfrastructureConfig":
         """Load and validate configuration from a TOML file.
 
         Raises FileNotFoundError if the file does not exist.
@@ -27,4 +27,4 @@ class FogiesAwsInfrastructureConfig(BaseModel):
             )
         with path.open("rb") as f:
             data = tomllib.load(f)
-        return FogiesAwsInfrastructureConfig.model_validate(data)
+        return FogiesInfrastructureConfig.model_validate(data)

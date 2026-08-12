@@ -13,15 +13,15 @@ from fogies.tools.aws_environ import AwsEnviron, aws_environ
 from fogies.tools.terraform import terraform_tfbackend, terraform_tfvars
 from invoke.collection import Collection
 
-from fogies_aws_infrastructure.backend import (
+from fogies_infrastructure.backend import (
     BACKEND_CONFIGS,
     INFRASTRUCTURE_BACKEND_CONFIG,
     TERRAFORM_BACKEND_NAME,
     TERRAFORM_BACKEND_REGION,
     BackendRootOutput,
 )
-from fogies_aws_infrastructure.config import FogiesAwsInfrastructureConfig
-from fogies_aws_infrastructure.infrastructure import INFRASTRUCTURE_VARS
+from fogies_infrastructure.config import FogiesInfrastructureConfig
+from fogies_infrastructure.infrastructure import INFRASTRUCTURE_VARS
 from tasks.paths import (
     PATH_SECRETS_AWS,
     PATH_SECRETS_INFRASTRUCTURE,
@@ -40,7 +40,7 @@ def _lazy_aws_environ() -> Generator[AwsEnviron]:
     entered by a running task, so commands that don't touch AWS (e.g.
     `invoke -l`) don't require those files to exist.
     """
-    infrastructure_config = FogiesAwsInfrastructureConfig.load(
+    infrastructure_config = FogiesInfrastructureConfig.load(
         path=PATH_SECRETS_INFRASTRUCTURE
     )
     with aws_environ(
