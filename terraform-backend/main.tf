@@ -30,6 +30,12 @@ variable "states" {
   type        = list(string)
 }
 
+variable "tags" {
+  description = "Tags to apply to backend resources."
+  type        = map(string)
+  default     = {}
+}
+
 # TODO: switch to a versioned source.
 # source = "git::https://github.com/fogies/pyfogies.git//terraform/backend?ref=vX.Y.Z"
 module "backend" {
@@ -38,4 +44,5 @@ module "backend" {
   name   = var.name
   region = var.region
   states = var.states
+  tags   = var.tags
 }
