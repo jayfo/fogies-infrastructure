@@ -1,12 +1,15 @@
 """Invoke tasks for this project."""
 
+import contextlib
+from collections.abc import Generator
+
 import colorama
 import fogies.tasks.format
 import fogies.tasks.lint
 import fogies.tasks.terraform
 import fogies.tasks.terraform_backend
 from fogies.terraform.backend import BackendVars
-from fogies.tools.aws_environ import aws_environ
+from fogies.tools.aws_environ import AwsEnviron, aws_environ
 from fogies.tools.terraform import terraform_tfbackend, terraform_tfvars
 from invoke.collection import Collection
 
@@ -29,10 +32,23 @@ from tasks.paths import (
     PATH_TERRAFORM_BACKEND_STATUS,
 )
 
-# Load once; every task below shares it.
-_infrastructure_config = FogiesAwsInfrastructureConfig.load(
-    path=PATH_SECRETS_INFRASTRUCTURE
-)
+@contextlib.contextmanager
+def _lazy_aws_environ() -> Generator[AwsEnviron]:
+    """Context manager applying AWS variables for the configured profile.
+
+    Reads secrets/infrastructure.toml and secrets/aws.toml lazily, only when
+    entered by a running task, so commands that don't touch AWS (e.g.
+    `invoke -l`) don't require those files to exist.
+    """
+    infrastructure_config = FogiesAwsInfrastructureConfig.load(
+        path=PATH_SECRETS_INFRASTRUCTURE
+    )
+    with aws_environ(
+        profiles_path=PATH_SECRETS_AWS,
+        profile=infrastructure_config.aws.profile,
+    ) as env:
+        yield env
+
 
 # Resolved once: task factories don't see staging paths at all, only the
 # fully-built tfbackend/tfvars context managers below, so every path they
@@ -63,10 +79,7 @@ _collection_backend.add_task(
     fogies.tasks.terraform_backend.get_task_backend_apply(
         binary_cache_path=PATH_STAGING_BINARY_CACHE,
         module_path=PATH_TERRAFORM_BACKEND.resolve(),
-        aws_environ=aws_environ(
-            profiles_path=PATH_SECRETS_AWS,
-            profile=_infrastructure_config.aws.profile,
-        ),
+        aws_environ=_lazy_aws_environ(),
         backend_status_path=PATH_TERRAFORM_BACKEND_STATUS,
         tfvars=terraform_tfvars(
             path=_path_staging / "backend.tfvars.json",
@@ -84,10 +97,7 @@ _collection_backend.add_task(
     fogies.tasks.terraform_backend.get_task_backend_destroy(
         binary_cache_path=PATH_STAGING_BINARY_CACHE,
         module_path=PATH_TERRAFORM_BACKEND.resolve(),
-        aws_environ=aws_environ(
-            profiles_path=PATH_SECRETS_AWS,
-            profile=_infrastructure_config.aws.profile,
-        ),
+        aws_environ=_lazy_aws_environ(),
         backend_status_path=PATH_TERRAFORM_BACKEND_STATUS,
         tfvars=terraform_tfvars(
             path=_path_staging / "backend.tfvars.json",
@@ -109,10 +119,7 @@ _collection_infrastructure.add_task(
     fogies.tasks.terraform.get_task_apply(
         binary_cache_path=PATH_STAGING_BINARY_CACHE,
         module_path=PATH_TERRAFORM.resolve(),
-        aws_environ=aws_environ(
-            profiles_path=PATH_SECRETS_AWS,
-            profile=_infrastructure_config.aws.profile,
-        ),
+        aws_environ=_lazy_aws_environ(),
         backend=INFRASTRUCTURE_BACKEND_CONFIG,
         backend_status_path=PATH_TERRAFORM_BACKEND_STATUS,
         tfbackend=terraform_tfbackend(
@@ -129,10 +136,7 @@ _collection_infrastructure.add_task(
     fogies.tasks.terraform.get_task_destroy(
         binary_cache_path=PATH_STAGING_BINARY_CACHE,
         module_path=PATH_TERRAFORM.resolve(),
-        aws_environ=aws_environ(
-            profiles_path=PATH_SECRETS_AWS,
-            profile=_infrastructure_config.aws.profile,
-        ),
+        aws_environ=_lazy_aws_environ(),
         backend=INFRASTRUCTURE_BACKEND_CONFIG,
         backend_status_path=PATH_TERRAFORM_BACKEND_STATUS,
         tfbackend=terraform_tfbackend(
