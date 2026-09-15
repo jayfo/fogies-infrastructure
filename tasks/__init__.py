@@ -4,12 +4,13 @@ import contextlib
 from collections.abc import Generator
 
 import colorama
+import fogies.tasks.access_key
 import fogies.tasks.format
 import fogies.tasks.lint
 import fogies.tasks.terraform
 import fogies.tasks.terraform_backend
 from fogies.terraform.backend import BackendVars
-from fogies.tools.aws_environ import AwsEnviron, aws_environ
+from fogies.tools.aws_environ import AwsEnviron, aws_environ_from_config
 from fogies.tools.terraform import terraform_tfbackend, terraform_tfvars
 from invoke.collection import Collection
 
@@ -18,6 +19,7 @@ from fogies_infrastructure.backend import (
     INFRASTRUCTURE_BACKEND_CONFIG,
     TERRAFORM_BACKEND_NAME,
     TERRAFORM_BACKEND_REGION,
+    TERRAFORM_BACKEND_TAGS,
     BackendRootOutput,
 )
 from fogies_infrastructure.config import FogiesInfrastructureConfig
@@ -32,8 +34,9 @@ from tasks.paths import (
     PATH_TERRAFORM_BACKEND_STATUS,
 )
 
+
 @contextlib.contextmanager
-def _lazy_aws_environ() -> Generator[AwsEnviron]:
+def _aws_environ_factory() -> Generator[AwsEnviron]:
     """Context manager applying AWS variables for the configured profile.
 
     Reads secrets/infrastructure.toml and secrets/aws.toml lazily, only when
@@ -43,9 +46,9 @@ def _lazy_aws_environ() -> Generator[AwsEnviron]:
     infrastructure_config = FogiesInfrastructureConfig.load(
         path=PATH_SECRETS_INFRASTRUCTURE
     )
-    with aws_environ(
-        profiles_path=PATH_SECRETS_AWS,
-        profile=infrastructure_config.aws.profile,
+    with aws_environ_from_config(
+        config_path=PATH_SECRETS_AWS,
+        profile_name=infrastructure_config.aws.profile,
     ) as env:
         yield env
 
@@ -71,6 +74,9 @@ namespace.add_task(
     )
 )
 namespace.add_task(fogies.tasks.lint.get_task_lint())
+namespace.add_collection(
+    fogies.tasks.access_key.get_collection(aws_environ_factory=_aws_environ_factory)
+)
 
 # A collection for applying and destroying the state backend.
 # Applied first, and rarely touched again; see terraform-backend/main.tf.
@@ -79,7 +85,7 @@ _collection_backend.add_task(
     fogies.tasks.terraform_backend.get_task_backend_apply(
         binary_cache_path=PATH_STAGING_BINARY_CACHE,
         module_path=PATH_TERRAFORM_BACKEND.resolve(),
-        aws_environ=_lazy_aws_environ(),
+        aws_environ=_aws_environ_factory(),
         backend_status_path=PATH_TERRAFORM_BACKEND_STATUS,
         tfvars=terraform_tfvars(
             path=_path_staging / "backend.tfvars.json",
@@ -87,6 +93,7 @@ _collection_backend.add_task(
                 name=TERRAFORM_BACKEND_NAME,
                 region=TERRAFORM_BACKEND_REGION,
                 states=[config.state for config in BACKEND_CONFIGS],
+                tags=TERRAFORM_BACKEND_TAGS,
             ),
         ),
         output_model=BackendRootOutput,
@@ -97,7 +104,7 @@ _collection_backend.add_task(
     fogies.tasks.terraform_backend.get_task_backend_destroy(
         binary_cache_path=PATH_STAGING_BINARY_CACHE,
         module_path=PATH_TERRAFORM_BACKEND.resolve(),
-        aws_environ=_lazy_aws_environ(),
+        aws_environ=_aws_environ_factory(),
         backend_status_path=PATH_TERRAFORM_BACKEND_STATUS,
         tfvars=terraform_tfvars(
             path=_path_staging / "backend.tfvars.json",
@@ -105,6 +112,7 @@ _collection_backend.add_task(
                 name=TERRAFORM_BACKEND_NAME,
                 region=TERRAFORM_BACKEND_REGION,
                 states=[config.state for config in BACKEND_CONFIGS],
+                tags=TERRAFORM_BACKEND_TAGS,
             ),
         ),
         output_model=BackendRootOutput,
@@ -119,7 +127,7 @@ _collection_infrastructure.add_task(
     fogies.tasks.terraform.get_task_apply(
         binary_cache_path=PATH_STAGING_BINARY_CACHE,
         module_path=PATH_TERRAFORM.resolve(),
-        aws_environ=_lazy_aws_environ(),
+        aws_environ=_aws_environ_factory(),
         backend=INFRASTRUCTURE_BACKEND_CONFIG,
         backend_status_path=PATH_TERRAFORM_BACKEND_STATUS,
         tfbackend=terraform_tfbackend(
@@ -136,7 +144,7 @@ _collection_infrastructure.add_task(
     fogies.tasks.terraform.get_task_destroy(
         binary_cache_path=PATH_STAGING_BINARY_CACHE,
         module_path=PATH_TERRAFORM.resolve(),
-        aws_environ=_lazy_aws_environ(),
+        aws_environ=_aws_environ_factory(),
         backend=INFRASTRUCTURE_BACKEND_CONFIG,
         backend_status_path=PATH_TERRAFORM_BACKEND_STATUS,
         tfbackend=terraform_tfbackend(
