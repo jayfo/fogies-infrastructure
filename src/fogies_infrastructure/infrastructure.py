@@ -2,10 +2,12 @@
 
 from pydantic import BaseModel
 
+INFRASTRUCTURE_TAGS = {"Project": "fogies-infrastructure"}
+
 
 class InfrastructureVars(BaseModel):
-    """terraform/ currently declares no variables; its content is hardcoded in the .tf."""
+    tags: dict[str, str] = {}
 
 
 # Variables applied to terraform/.
-INFRASTRUCTURE_VARS = InfrastructureVars()
+INFRASTRUCTURE_VARS = InfrastructureVars(tags=INFRASTRUCTURE_TAGS)

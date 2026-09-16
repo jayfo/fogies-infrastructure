@@ -5,6 +5,7 @@ from pydantic import BaseModel
 
 TERRAFORM_BACKEND_NAME = "fogies-infrastructure-backend"
 TERRAFORM_BACKEND_REGION = "us-west-2"
+TERRAFORM_BACKEND_TAGS = {"Project": "fogies-infrastructure-backend"}
 
 # Connection pointer for terraform/'s own state.
 # A tenant only needs to declare its own state; it does not need to know

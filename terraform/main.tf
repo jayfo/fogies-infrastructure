@@ -21,3 +21,9 @@ provider "aws" {
   alias  = "us_east_1"
   region = "us-east-1"
 }
+
+variable "tags" {
+  description = "Tags to apply to created resources."
+  type        = map(string)
+  default     = {}
+}

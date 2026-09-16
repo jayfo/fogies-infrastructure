@@ -14,6 +14,7 @@ module "hosted_zone" {
 
   zone_name   = each.key
   create_zone = each.value.create_zone
+  tags        = var.tags
 
   providers = {
     aws           = aws
