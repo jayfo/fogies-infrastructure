@@ -6,11 +6,11 @@ from pathlib import Path
 from fogies.templates import ensure_from_template
 from pydantic import BaseModel
 
-_PATH_TEMPLATE_INFRASTRUCTURE = Path("templates/infrastructure.toml.template")
+from tasks.paths import PATH_TEMPLATE_INFRASTRUCTURE
 
 
 def _infrastructure_toml_template_factory() -> str:
-    return _PATH_TEMPLATE_INFRASTRUCTURE.read_text(encoding="utf-8")
+    return PATH_TEMPLATE_INFRASTRUCTURE.read_text(encoding="utf-8")
 
 
 class _AwsConfig(BaseModel):
