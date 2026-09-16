@@ -9,10 +9,6 @@ from pydantic import BaseModel
 from tasks.paths import PATH_TEMPLATE_INFRASTRUCTURE
 
 
-def _infrastructure_toml_template_factory() -> str:
-    return PATH_TEMPLATE_INFRASTRUCTURE.read_text(encoding="utf-8")
-
-
 class _AwsConfig(BaseModel):
     profile: str
 
@@ -27,7 +23,10 @@ class FogiesInfrastructureConfig(BaseModel):
         Created from a template if it doesn't exist yet.
         """
         ensure_from_template(
-            path=path, template_factory=_infrastructure_toml_template_factory
+            path=path,
+            template_factory=lambda: PATH_TEMPLATE_INFRASTRUCTURE.read_text(
+                encoding="utf-8"
+            ),
         )
         with path.open("rb") as f:
             data = tomllib.load(f)
