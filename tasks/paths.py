@@ -3,30 +3,30 @@
 from pathlib import Path
 
 # Secrets directory.
-PATH_SECRETS = Path("secrets")
+SECRETS_PATH = Path("secrets")
 
 # Path to the AWS profile secrets configuration file.
-PATH_SECRETS_AWS = PATH_SECRETS / "aws.toml"
+SECRETS_AWS_PATH = SECRETS_PATH / "aws.toml"
 
 # Path to the infrastructure configuration file.
-PATH_SECRETS_INFRASTRUCTURE = PATH_SECRETS / "infrastructure.toml"
+SECRETS_INFRASTRUCTURE_PATH = SECRETS_PATH / "infrastructure.toml"
 
 # Path to the infrastructure configuration template.
-PATH_TEMPLATE_INFRASTRUCTURE = Path("templates/infrastructure.toml.template")
+TEMPLATE_INFRASTRUCTURE_PATH = Path("templates/infrastructure.toml.template")
 
 # Staging directory.
-PATH_STAGING = Path(".staging")
+STAGING_PATH = Path(".staging")
 
 # Binary cache directory (inside staging).
-PATH_STAGING_BINARY_CACHE = PATH_STAGING / "bin"
+STAGING_BINARY_CACHE_PATH = STAGING_PATH / "bin"
 
 # Terraform root configuration directory.
-PATH_TERRAFORM = Path("terraform")
+TERRAFORM_PATH = Path("terraform")
 
 # Terraform root configuration directory bootstrapping the state backend.
-PATH_TERRAFORM_BACKEND = Path("terraform-backend")
+TERRAFORM_BACKEND_PATH = Path("terraform-backend")
 
 # Status of the bootstrapped backend itself, and of states connected to it
 # (currently just terraform/'s own state). Intended to be committed; see
 # BackendStatus.
-PATH_TERRAFORM_BACKEND_STATUS = Path("terraform-backend-status.toml")
+TERRAFORM_BACKEND_STATUS_PATH = Path("terraform-backend-status.toml")

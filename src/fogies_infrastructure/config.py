@@ -6,7 +6,7 @@ from pathlib import Path
 from fogies.templates import ensure_from_template
 from pydantic import BaseModel
 
-from tasks.paths import PATH_TEMPLATE_INFRASTRUCTURE
+from tasks.paths import TEMPLATE_INFRASTRUCTURE_PATH
 
 
 class _AwsConfig(BaseModel):
@@ -24,7 +24,7 @@ class FogiesInfrastructureConfig(BaseModel):
         """
         ensure_from_template(
             path=path,
-            template_factory=lambda: PATH_TEMPLATE_INFRASTRUCTURE.read_text(
+            template_factory=lambda: TEMPLATE_INFRASTRUCTURE_PATH.read_text(
                 encoding="utf-8"
             ),
         )

@@ -25,13 +25,13 @@ from fogies_infrastructure.backend import (
 from fogies_infrastructure.config import FogiesInfrastructureConfig
 from fogies_infrastructure.infrastructure import INFRASTRUCTURE_VARS
 from tasks.paths import (
-    PATH_SECRETS_AWS,
-    PATH_SECRETS_INFRASTRUCTURE,
-    PATH_STAGING,
-    PATH_STAGING_BINARY_CACHE,
-    PATH_TERRAFORM,
-    PATH_TERRAFORM_BACKEND,
-    PATH_TERRAFORM_BACKEND_STATUS,
+    SECRETS_AWS_PATH,
+    SECRETS_INFRASTRUCTURE_PATH,
+    STAGING_BINARY_CACHE_PATH,
+    STAGING_PATH,
+    TERRAFORM_BACKEND_PATH,
+    TERRAFORM_BACKEND_STATUS_PATH,
+    TERRAFORM_PATH,
 )
 
 
@@ -44,10 +44,10 @@ def _aws_environ_factory() -> Generator[AwsEnviron]:
     `invoke -l`) don't require those files to exist.
     """
     infrastructure_config = FogiesInfrastructureConfig.load(
-        path=PATH_SECRETS_INFRASTRUCTURE
+        path=SECRETS_INFRASTRUCTURE_PATH
     )
     with aws_environ_from_config(
-        config_path=PATH_SECRETS_AWS,
+        config_path=SECRETS_AWS_PATH,
         profile_name=infrastructure_config.aws.profile,
     ) as env:
         yield env
@@ -65,7 +65,7 @@ namespace.add_task(
         fmt_black=True,
         fmt_isort=True,
         fmt_terraform=True,
-        terraform_binary_cache_path=PATH_STAGING_BINARY_CACHE,
+        terraform_binary_cache_path=STAGING_BINARY_CACHE_PATH,
     )
 )
 namespace.add_task(fogies.tasks.lint.get_task_lint())
@@ -78,10 +78,10 @@ namespace.add_collection(
 _collection_backend = Collection("backend")
 _collection_backend.add_task(
     fogies.tasks.terraform_backend.get_task_backend_apply(
-        binary_cache_path=PATH_STAGING_BINARY_CACHE,
-        module_path=PATH_TERRAFORM_BACKEND,
+        binary_cache_path=STAGING_BINARY_CACHE_PATH,
+        module_path=TERRAFORM_BACKEND_PATH,
         aws_environ_factory=_aws_environ_factory,
-        backend_status_path=PATH_TERRAFORM_BACKEND_STATUS,
+        backend_status_path=TERRAFORM_BACKEND_STATUS_PATH,
         tfvars_factory=lambda: terraform_tfvars(
             path=PATH_STAGING / "backend.tfvars.json",
             variables=BackendVars(
@@ -97,10 +97,10 @@ _collection_backend.add_task(
 )
 _collection_backend.add_task(
     fogies.tasks.terraform_backend.get_task_backend_destroy(
-        binary_cache_path=PATH_STAGING_BINARY_CACHE,
-        module_path=PATH_TERRAFORM_BACKEND,
+        binary_cache_path=STAGING_BINARY_CACHE_PATH,
+        module_path=TERRAFORM_BACKEND_PATH,
         aws_environ_factory=_aws_environ_factory,
-        backend_status_path=PATH_TERRAFORM_BACKEND_STATUS,
+        backend_status_path=TERRAFORM_BACKEND_STATUS_PATH,
         tfvars_factory=lambda: terraform_tfvars(
             path=PATH_STAGING / "backend.tfvars.json",
             variables=BackendVars(
@@ -120,34 +120,34 @@ namespace.add_collection(_collection_backend)
 _collection_infrastructure = Collection("infrastructure")
 _collection_infrastructure.add_task(
     fogies.tasks.terraform.get_task_apply(
-        binary_cache_path=PATH_STAGING_BINARY_CACHE,
-        module_path=PATH_TERRAFORM,
+        binary_cache_path=STAGING_BINARY_CACHE_PATH,
+        module_path=TERRAFORM_PATH,
         aws_environ_factory=_aws_environ_factory,
         backend=INFRASTRUCTURE_BACKEND_CONFIG,
-        backend_status_path=PATH_TERRAFORM_BACKEND_STATUS,
+        backend_status_path=TERRAFORM_BACKEND_STATUS_PATH,
         tfbackend_factory=lambda: terraform_tfbackend(
-            path=PATH_STAGING / "infrastructure.tfbackend",
+            path=STAGING_PATH / "infrastructure.tfbackend",
             backend=INFRASTRUCTURE_BACKEND_CONFIG,
         ),
         tfvars_factory=lambda: terraform_tfvars(
-            path=PATH_STAGING / "infrastructure.tfvars.json",
+            path=STAGING_PATH / "infrastructure.tfvars.json",
             variables=INFRASTRUCTURE_VARS,
         ),
     )
 )
 _collection_infrastructure.add_task(
     fogies.tasks.terraform.get_task_destroy(
-        binary_cache_path=PATH_STAGING_BINARY_CACHE,
-        module_path=PATH_TERRAFORM,
+        binary_cache_path=STAGING_BINARY_CACHE_PATH,
+        module_path=TERRAFORM_PATH,
         aws_environ_factory=_aws_environ_factory,
         backend=INFRASTRUCTURE_BACKEND_CONFIG,
-        backend_status_path=PATH_TERRAFORM_BACKEND_STATUS,
+        backend_status_path=TERRAFORM_BACKEND_STATUS_PATH,
         tfbackend_factory=lambda: terraform_tfbackend(
-            path=PATH_STAGING / "infrastructure.tfbackend",
+            path=STAGING_PATH / "infrastructure.tfbackend",
             backend=INFRASTRUCTURE_BACKEND_CONFIG,
         ),
         tfvars_factory=lambda: terraform_tfvars(
-            path=PATH_STAGING / "infrastructure.tfvars.json",
+            path=STAGING_PATH / "infrastructure.tfvars.json",
             variables=INFRASTRUCTURE_VARS,
         ),
     )
