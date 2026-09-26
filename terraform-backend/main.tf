@@ -15,6 +15,10 @@ terraform {
 
 provider "aws" {
   region = var.region
+
+  default_tags {
+    tags = var.tags
+  }
 }
 
 variable "name" {
@@ -33,7 +37,7 @@ variable "states" {
 }
 
 variable "tags" {
-  description = "Tags to apply to backend resources."
+  description = "Tags to apply to all resources created by the provider."
   type        = map(string)
   default     = {}
 }
@@ -53,5 +57,4 @@ module "backend" {
   name   = var.name
   region = var.region
   states = var.states
-  tags   = var.tags
 }

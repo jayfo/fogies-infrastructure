@@ -16,16 +16,24 @@ terraform {
 
 provider "aws" {
   region = "us-west-2"
+
+  default_tags {
+    tags = var.tags
+  }
 }
 
 # Route 53 domain registration is only accessible via us-east-1.
 provider "aws" {
   alias  = "us_east_1"
   region = "us-east-1"
+
+  default_tags {
+    tags = var.tags
+  }
 }
 
 variable "tags" {
-  description = "Tags to apply to created resources."
+  description = "Tags to apply to all resources created by the providers."
   type        = map(string)
   default     = {}
 }
