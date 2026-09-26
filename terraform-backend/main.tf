@@ -1,7 +1,9 @@
 # This configuration bootstraps the S3 bucket used as the backend for terraform/.
 # It intentionally uses local state: the bucket that would store its state does not exist until this applies.
 terraform {
-  required_version = "~> 1.14.0"
+  # ~> 1.15 required: pyfogies_version below is a `const = true` variable
+  # used in a module source, only supported natively as of Terraform 1.15.
+  required_version = "~> 1.15"
 
   required_providers {
     aws = {
@@ -36,10 +38,17 @@ variable "tags" {
   default     = {}
 }
 
-# TODO: switch to a versioned source.
-# source = "git::https://github.com/fogies/pyfogies.git//terraform/backend?ref=vX.Y.Z"
+# Pins the git ref for any module sourced from pyfogies; resolved at init
+# time via -var-file, since a module source must be a literal or, as of
+# Terraform 1.15+, a `const = true` variable.
+variable "pyfogies_version" {
+  description = "Git ref of the pyfogies release to source Terraform modules from."
+  type        = string
+  const       = true
+}
+
 module "backend" {
-  source = "../../pyfogies/terraform/backend"
+  source = "git::https://github.com/fogies/pyfogies.git//terraform/backend?ref=${var.pyfogies_version}"
 
   name   = var.name
   region = var.region

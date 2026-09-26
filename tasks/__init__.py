@@ -9,17 +9,13 @@ import fogies.tasks.format
 import fogies.tasks.lint
 import fogies.tasks.terraform
 import fogies.tasks.terraform_backend
-from fogies.terraform.backend import BackendVars
 from fogies.tools.aws_environ import AwsEnviron, aws_environ_from_config
 from fogies.tools.terraform import terraform_tfbackend, terraform_tfvars
 from invoke.collection import Collection
 
 from fogies_infrastructure.backend import (
-    BACKEND_CONFIGS,
     INFRASTRUCTURE_BACKEND_CONFIG,
-    TERRAFORM_BACKEND_NAME,
-    TERRAFORM_BACKEND_REGION,
-    TERRAFORM_BACKEND_TAGS,
+    TERRAFORM_BACKEND_VARS,
     BackendRootOutput,
 )
 from fogies_infrastructure.config import FogiesInfrastructureConfig
@@ -49,6 +45,7 @@ def _aws_environ_factory() -> Generator[AwsEnviron]:
     with aws_environ_from_config(
         config_path=SECRETS_AWS_PATH,
         profile_name=infrastructure_config.aws.profile,
+        raise_if_env_exists=False,
     ) as env:
         yield env
 
@@ -83,13 +80,8 @@ _collection_backend.add_task(
         aws_environ_factory=_aws_environ_factory,
         backend_status_path=TERRAFORM_BACKEND_STATUS_PATH,
         tfvars_factory=lambda: terraform_tfvars(
-            path=PATH_STAGING / "backend.tfvars.json",
-            variables=BackendVars(
-                name=TERRAFORM_BACKEND_NAME,
-                region=TERRAFORM_BACKEND_REGION,
-                states=[config.state for config in BACKEND_CONFIGS],
-                tags=TERRAFORM_BACKEND_TAGS,
-            ),
+            path=STAGING_PATH / "backend.tfvars.json",
+            variables=TERRAFORM_BACKEND_VARS,
         ),
         output_model=BackendRootOutput,
         output_model_get_backend=lambda output: output.backend,
@@ -102,13 +94,8 @@ _collection_backend.add_task(
         aws_environ_factory=_aws_environ_factory,
         backend_status_path=TERRAFORM_BACKEND_STATUS_PATH,
         tfvars_factory=lambda: terraform_tfvars(
-            path=PATH_STAGING / "backend.tfvars.json",
-            variables=BackendVars(
-                name=TERRAFORM_BACKEND_NAME,
-                region=TERRAFORM_BACKEND_REGION,
-                states=[config.state for config in BACKEND_CONFIGS],
-                tags=TERRAFORM_BACKEND_TAGS,
-            ),
+            path=STAGING_PATH / "backend.tfvars.json",
+            variables=TERRAFORM_BACKEND_VARS,
         ),
         output_model=BackendRootOutput,
         output_model_get_backend=lambda output: output.backend,

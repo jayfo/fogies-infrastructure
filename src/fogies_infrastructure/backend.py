@@ -1,11 +1,17 @@
 """Configuration of the Terraform backend bootstrapped by terraform-backend/."""
 
-from fogies.terraform.backend import BackendConfig, BackendOutput
+from fogies.pyfogies import PyfogiesVersionFormat, pyfogies_version
+from fogies.terraform.backend import BackendConfig, BackendOutput, BackendVars
 from pydantic import BaseModel
 
 TERRAFORM_BACKEND_NAME = "fogies-infrastructure-backend"
 TERRAFORM_BACKEND_REGION = "us-west-2"
 TERRAFORM_BACKEND_TAGS = {"Project": "fogies-infrastructure-backend"}
+
+
+class TerraformBackendVars(BackendVars):
+    pyfogies_version: str
+
 
 # Connection pointer for terraform/'s own state.
 # A tenant only needs to declare its own state; it does not need to know
@@ -17,9 +23,18 @@ INFRASTRUCTURE_BACKEND_CONFIG: BackendConfig = BackendConfig.for_state(
 )
 
 # Every state sharing the backend bucket. Add a new tenant's BackendConfig
-# here so its state name reaches the BackendVars built for terraform-backend/
-# (see tasks/__init__.py) without repeating the name elsewhere.
+# here so its state name reaches TERRAFORM_BACKEND_VARS without repeating the
+# name elsewhere.
 BACKEND_CONFIGS = [INFRASTRUCTURE_BACKEND_CONFIG]
+
+# Variables applied to terraform-backend/.
+TERRAFORM_BACKEND_VARS = TerraformBackendVars(
+    name=TERRAFORM_BACKEND_NAME,
+    pyfogies_version=pyfogies_version(version_format=PyfogiesVersionFormat.GIT_TAG),
+    region=TERRAFORM_BACKEND_REGION,
+    states=[config.state for config in BACKEND_CONFIGS],
+    tags=TERRAFORM_BACKEND_TAGS,
+)
 
 
 class BackendRootOutput(BaseModel):
