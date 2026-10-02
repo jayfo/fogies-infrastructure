@@ -44,6 +44,11 @@ TERRAFORM_BACKEND_PATH = TERRAFORM_PATH / "backend"
 # BackendStatus.
 TERRAFORM_BACKEND_STATUS_PATH = Path("terraform-backend-status.toml")
 
+# Terraform root configuration directory for the pyfogies-tests infrastructure.
+TERRAFORM_PYFOGIES_TESTS_INFRASTRUCTURE_PATH = (
+    TERRAFORM_PATH / "pyfogies-tests" / "infrastructure"
+)
+
 # Terraform root configuration directory bootstrapping the pyfogies-tests
 # state backend.
 TERRAFORM_PYFOGIES_TESTS_BACKEND_PATH = TERRAFORM_PATH / "pyfogies-tests" / "backend"
