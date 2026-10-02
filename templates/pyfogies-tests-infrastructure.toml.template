@@ -1,0 +1,7 @@
+# pyfogies-tests account configuration
+#
+# Copy this file to secrets/pyfogies-tests-infrastructure.toml.
+
+[aws]
+# AWS profile name to use, as defined in secrets/aws.toml.
+profile = "pyfogies-tests-admin"
