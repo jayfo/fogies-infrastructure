@@ -27,7 +27,7 @@ from tasks.paths import (
     STAGING_PATH,
     TERRAFORM_BACKEND_PATH,
     TERRAFORM_BACKEND_STATUS_PATH,
-    TERRAFORM_PATH,
+    TERRAFORM_INFRASTRUCTURE_PATH,
 )
 
 
@@ -71,7 +71,7 @@ namespace.add_collection(
 )
 
 # A collection for applying and destroying the state backend.
-# Applied first, and rarely touched again; see terraform-backend/main.tf.
+# Applied first, and rarely touched again; see terraform/backend/main.tf.
 _collection_backend = Collection("backend")
 _collection_backend.add_task(
     fogies.tasks.terraform_backend.get_task_backend_apply(
@@ -108,7 +108,7 @@ _collection_infrastructure = Collection("infrastructure")
 _collection_infrastructure.add_task(
     fogies.tasks.terraform.get_task_apply(
         binary_cache_path=STAGING_BINARY_CACHE_PATH,
-        module_path=TERRAFORM_PATH,
+        module_path=TERRAFORM_INFRASTRUCTURE_PATH,
         aws_environ_factory=_aws_environ_factory,
         backend=INFRASTRUCTURE_BACKEND_CONFIG,
         backend_status_path=TERRAFORM_BACKEND_STATUS_PATH,
@@ -125,7 +125,7 @@ _collection_infrastructure.add_task(
 _collection_infrastructure.add_task(
     fogies.tasks.terraform.get_task_destroy(
         binary_cache_path=STAGING_BINARY_CACHE_PATH,
-        module_path=TERRAFORM_PATH,
+        module_path=TERRAFORM_INFRASTRUCTURE_PATH,
         aws_environ_factory=_aws_environ_factory,
         backend=INFRASTRUCTURE_BACKEND_CONFIG,
         backend_status_path=TERRAFORM_BACKEND_STATUS_PATH,

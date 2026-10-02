@@ -30,13 +30,27 @@ STAGING_PATH = Path(".staging")
 # Binary cache directory (inside staging).
 STAGING_BINARY_CACHE_PATH = STAGING_PATH / "bin"
 
-# Terraform root configuration directory.
+# Directory containing the Terraform root configuration directories.
 TERRAFORM_PATH = Path("terraform")
 
+# Terraform root configuration directory.
+TERRAFORM_INFRASTRUCTURE_PATH = TERRAFORM_PATH / "infrastructure"
+
 # Terraform root configuration directory bootstrapping the state backend.
-TERRAFORM_BACKEND_PATH = Path("terraform-backend")
+TERRAFORM_BACKEND_PATH = TERRAFORM_PATH / "backend"
 
 # Status of the bootstrapped backend itself, and of states connected to it
-# (currently just terraform/'s own state). Intended to be committed; see
+# (currently just terraform/infrastructure/'s own state). Intended to be committed; see
 # BackendStatus.
 TERRAFORM_BACKEND_STATUS_PATH = Path("terraform-backend-status.toml")
+
+# Terraform root configuration directory bootstrapping the pyfogies-tests
+# state backend.
+TERRAFORM_PYFOGIES_TESTS_BACKEND_PATH = TERRAFORM_PATH / "pyfogies-tests" / "backend"
+
+# Status of the bootstrapped pyfogies-tests backend itself, and of states
+# connected to it (currently just terraform/pyfogies-tests/infrastructure/'s own state).
+# Intended to be committed; see BackendStatus.
+TERRAFORM_PYFOGIES_TESTS_BACKEND_STATUS_PATH = Path(
+    "pyfogies-tests-backend-status.toml"
+)

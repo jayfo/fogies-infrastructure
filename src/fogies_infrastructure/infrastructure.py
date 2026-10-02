@@ -1,4 +1,4 @@
-"""Everything to do with terraform/, the primary composed infrastructure deployment."""
+"""Everything to do with terraform/infrastructure/, the primary composed infrastructure deployment."""
 
 from fogies.pyfogies import PyfogiesVersionFormat, pyfogies_version
 from pydantic import BaseModel
@@ -11,7 +11,7 @@ class InfrastructureVars(BaseModel):
     tags: dict[str, str] = {}
 
 
-# Variables applied to terraform/.
+# Variables applied to terraform/infrastructure/.
 INFRASTRUCTURE_VARS = InfrastructureVars(
     pyfogies_version=pyfogies_version(version_format=PyfogiesVersionFormat.GIT_TAG),
     tags=INFRASTRUCTURE_TAGS,

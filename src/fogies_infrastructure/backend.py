@@ -1,4 +1,4 @@
-"""Configuration of the Terraform backend bootstrapped by terraform-backend/."""
+"""Configuration of the Terraform backend bootstrapped by terraform/backend/."""
 
 from fogies.pyfogies import PyfogiesVersionFormat, pyfogies_version
 from fogies.terraform.backend import BackendConfig, BackendOutput, BackendVars
@@ -13,7 +13,7 @@ class TerraformBackendVars(BackendVars):
     pyfogies_version: str
 
 
-# Connection pointer for terraform/'s own state.
+# Connection pointer for terraform/infrastructure/'s own state.
 # A tenant only needs to declare its own state; it does not need to know
 # about any other state sharing the same backend bucket.
 INFRASTRUCTURE_BACKEND_CONFIG: BackendConfig = BackendConfig.for_state(
@@ -27,7 +27,7 @@ INFRASTRUCTURE_BACKEND_CONFIG: BackendConfig = BackendConfig.for_state(
 # name elsewhere.
 BACKEND_CONFIGS = [INFRASTRUCTURE_BACKEND_CONFIG]
 
-# Variables applied to terraform-backend/.
+# Variables applied to terraform/backend/.
 TERRAFORM_BACKEND_VARS = TerraformBackendVars(
     name=TERRAFORM_BACKEND_NAME,
     pyfogies_version=pyfogies_version(version_format=PyfogiesVersionFormat.GIT_TAG),
@@ -38,6 +38,6 @@ TERRAFORM_BACKEND_VARS = TerraformBackendVars(
 
 
 class BackendRootOutput(BaseModel):
-    """Root module output of applying terraform-backend/ itself."""
+    """Root module output of applying terraform/backend/ itself."""
 
     backend: BackendOutput
