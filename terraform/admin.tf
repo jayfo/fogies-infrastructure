@@ -26,3 +26,11 @@ resource "aws_iam_user" "admin" {
     prevent_destroy = true
   }
 }
+
+module "admin_permissions" {
+  source = "git::https://github.com/fogies/pyfogies.git//terraform/access_key_permissions?ref=${var.pyfogies_version}"
+
+  username = local.admin_username
+
+  policies = ["arn:aws:iam::aws:policy/AdministratorAccess"]
+}
