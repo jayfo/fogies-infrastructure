@@ -372,7 +372,7 @@ files = [
 
 [[package]]
 name = "fogies"
-version = "0.0.0-dev.8"
+version = "0.0.0-dev.9"
 description = ""
 optional = false
 python-versions = ">=3.14,<4.0"
