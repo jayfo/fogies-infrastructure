@@ -3,7 +3,7 @@ terraform {
   # used in a module source, only supported natively as of Terraform 1.15.
   required_version = "~> 1.15"
 
-  # Configured at init time via -backend-config; see terraform-backend/.
+  # Configured at init time via -backend-config; see terraform/backend/.
   backend "s3" {}
 
   required_providers {

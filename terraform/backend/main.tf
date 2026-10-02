@@ -1,4 +1,4 @@
-# This configuration bootstraps the S3 bucket used as the backend for terraform/.
+# This configuration bootstraps the S3 bucket used as the backend for terraform/infrastructure/.
 # It intentionally uses local state: the bucket that would store its state does not exist until this applies.
 terraform {
   # ~> 1.15 required: pyfogies_version below is a `const = true` variable
