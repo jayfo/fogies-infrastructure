@@ -1,6 +1,6 @@
 locals {
   hosted_zones = {
-    "tractdb.org" = {
+    "fogies.org" = {
       create_zone = true
     }
   }
