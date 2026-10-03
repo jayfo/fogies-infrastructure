@@ -20,14 +20,29 @@ from fogies_infrastructure.backend import (
 )
 from fogies_infrastructure.config import FogiesInfrastructureConfig
 from fogies_infrastructure.infrastructure import INFRASTRUCTURE_VARS
+from fogies_infrastructure.pyfogies_tests_backend import (
+    PYFOGIES_TESTS_INFRASTRUCTURE_BACKEND_CONFIG,
+    PYFOGIES_TESTS_TERRAFORM_BACKEND_VARS,
+    PyfogiesTestsBackendRootOutput,
+)
+from fogies_infrastructure.pyfogies_tests_config import (
+    PyfogiesTestsInfrastructureConfig,
+)
+from fogies_infrastructure.pyfogies_tests_infrastructure import (
+    PYFOGIES_TESTS_INFRASTRUCTURE_VARS,
+)
 from tasks.paths import (
     SECRETS_AWS_PATH,
     SECRETS_INFRASTRUCTURE_PATH,
+    SECRETS_PYFOGIES_TESTS_INFRASTRUCTURE_PATH,
     STAGING_BINARY_CACHE_PATH,
     STAGING_PATH,
     TERRAFORM_BACKEND_PATH,
     TERRAFORM_BACKEND_STATUS_PATH,
     TERRAFORM_INFRASTRUCTURE_PATH,
+    TERRAFORM_PYFOGIES_TESTS_BACKEND_PATH,
+    TERRAFORM_PYFOGIES_TESTS_BACKEND_STATUS_PATH,
+    TERRAFORM_PYFOGIES_TESTS_INFRASTRUCTURE_PATH,
 )
 
 
@@ -41,6 +56,24 @@ def _aws_environ_factory() -> Generator[AwsEnviron]:
     """
     infrastructure_config = FogiesInfrastructureConfig.load(
         path=SECRETS_INFRASTRUCTURE_PATH
+    )
+    with aws_environ_from_config(
+        config_path=SECRETS_AWS_PATH,
+        profile_name=infrastructure_config.aws.profile,
+        raise_if_env_exists=False,
+    ) as env:
+        yield env
+
+
+@contextlib.contextmanager
+def _pyfogies_tests_aws_environ_factory() -> Generator[AwsEnviron]:
+    """Context manager applying AWS variables for the pyfogies-tests profile.
+
+    Reads secrets/pyfogies-tests-infrastructure.toml and secrets/aws.toml
+    lazily; see _aws_environ_factory().
+    """
+    infrastructure_config = PyfogiesTestsInfrastructureConfig.load(
+        path=SECRETS_PYFOGIES_TESTS_INFRASTRUCTURE_PATH
     )
     with aws_environ_from_config(
         config_path=SECRETS_AWS_PATH,
@@ -67,14 +100,16 @@ namespace.add_task(
 )
 namespace.add_task(fogies.tasks.lint.get_task_lint())
 namespace.add_collection(
-    fogies.tasks.access_key.get_collection(aws_environ_factory=_aws_environ_factory)
+    fogies.tasks.access_key.get_collection(
+        collection_name="access-key", aws_environ_factory=_aws_environ_factory
+    )
 )
 
 # A collection for applying and destroying the state backend.
 # Applied first, and rarely touched again; see terraform/backend/main.tf.
-_collection_backend = Collection("backend")
-_collection_backend.add_task(
-    fogies.tasks.terraform_backend.get_task_backend_apply(
+namespace.add_collection(
+    fogies.tasks.terraform_backend.get_collection(
+        collection_name="backend",
         binary_cache_path=STAGING_BINARY_CACHE_PATH,
         module_path=TERRAFORM_BACKEND_PATH,
         aws_environ_factory=_aws_environ_factory,
@@ -87,26 +122,11 @@ _collection_backend.add_task(
         output_model_get_backend=lambda output: output.backend,
     )
 )
-_collection_backend.add_task(
-    fogies.tasks.terraform_backend.get_task_backend_destroy(
-        binary_cache_path=STAGING_BINARY_CACHE_PATH,
-        module_path=TERRAFORM_BACKEND_PATH,
-        aws_environ_factory=_aws_environ_factory,
-        backend_status_path=TERRAFORM_BACKEND_STATUS_PATH,
-        tfvars_factory=lambda: terraform_tfvars(
-            path=STAGING_PATH / "backend.tfvars.json",
-            variables=TERRAFORM_BACKEND_VARS,
-        ),
-        output_model=BackendRootOutput,
-        output_model_get_backend=lambda output: output.backend,
-    )
-)
-namespace.add_collection(_collection_backend)
 
 # A collection for applying and destroying infrastructure.
-_collection_infrastructure = Collection("infrastructure")
-_collection_infrastructure.add_task(
-    fogies.tasks.terraform.get_task_apply(
+namespace.add_collection(
+    fogies.tasks.terraform.get_collection(
+        collection_name="infrastructure",
         binary_cache_path=STAGING_BINARY_CACHE_PATH,
         module_path=TERRAFORM_INFRASTRUCTURE_PATH,
         aws_environ_factory=_aws_environ_factory,
@@ -122,21 +142,52 @@ _collection_infrastructure.add_task(
         ),
     )
 )
-_collection_infrastructure.add_task(
-    fogies.tasks.terraform.get_task_destroy(
+
+# Tasks for the pyfogies-tests account nest under its own name,
+# e.g. pyfogies-tests.backend.apply.
+_collection_pyfogies_tests = Collection("pyfogies-tests")
+_collection_pyfogies_tests.add_collection(
+    fogies.tasks.access_key.get_collection(
+        collection_name="access-key",
+        aws_environ_factory=_pyfogies_tests_aws_environ_factory,
+    )
+)
+
+# A collection for applying and destroying the state backend.
+# Applied first, and rarely touched again; see terraform/pyfogies-tests/backend/main.tf.
+_collection_pyfogies_tests.add_collection(
+    fogies.tasks.terraform_backend.get_collection(
+        collection_name="backend",
         binary_cache_path=STAGING_BINARY_CACHE_PATH,
-        module_path=TERRAFORM_INFRASTRUCTURE_PATH,
-        aws_environ_factory=_aws_environ_factory,
-        backend=INFRASTRUCTURE_BACKEND_CONFIG,
-        backend_status_path=TERRAFORM_BACKEND_STATUS_PATH,
+        module_path=TERRAFORM_PYFOGIES_TESTS_BACKEND_PATH,
+        aws_environ_factory=_pyfogies_tests_aws_environ_factory,
+        backend_status_path=TERRAFORM_PYFOGIES_TESTS_BACKEND_STATUS_PATH,
+        tfvars_factory=lambda: terraform_tfvars(
+            path=STAGING_PATH / "pyfogies-tests-backend.tfvars.json",
+            variables=PYFOGIES_TESTS_TERRAFORM_BACKEND_VARS,
+        ),
+        output_model=PyfogiesTestsBackendRootOutput,
+        output_model_get_backend=lambda output: output.backend,
+    )
+)
+
+# A collection for applying and destroying infrastructure.
+_collection_pyfogies_tests.add_collection(
+    fogies.tasks.terraform.get_collection(
+        collection_name="infrastructure",
+        binary_cache_path=STAGING_BINARY_CACHE_PATH,
+        module_path=TERRAFORM_PYFOGIES_TESTS_INFRASTRUCTURE_PATH,
+        aws_environ_factory=_pyfogies_tests_aws_environ_factory,
+        backend=PYFOGIES_TESTS_INFRASTRUCTURE_BACKEND_CONFIG,
+        backend_status_path=TERRAFORM_PYFOGIES_TESTS_BACKEND_STATUS_PATH,
         tfbackend_factory=lambda: terraform_tfbackend(
-            path=STAGING_PATH / "infrastructure.tfbackend",
-            backend=INFRASTRUCTURE_BACKEND_CONFIG,
+            path=STAGING_PATH / "pyfogies-tests-infrastructure.tfbackend",
+            backend=PYFOGIES_TESTS_INFRASTRUCTURE_BACKEND_CONFIG,
         ),
         tfvars_factory=lambda: terraform_tfvars(
-            path=STAGING_PATH / "infrastructure.tfvars.json",
-            variables=INFRASTRUCTURE_VARS,
+            path=STAGING_PATH / "pyfogies-tests-infrastructure.tfvars.json",
+            variables=PYFOGIES_TESTS_INFRASTRUCTURE_VARS,
         ),
     )
 )
-namespace.add_collection(_collection_infrastructure)
+namespace.add_collection(_collection_pyfogies_tests)
