@@ -19,7 +19,7 @@ packages = [
 # ~ allows only patch releases.
 #   Example: ~1.2.3 will match versions >=1.2.3 and <1.3.0.
 fogies = {path = "../pyfogies", develop = true}
-# fogies = "^0.0.0-dev.4"
+# fogies = "^0.0.0-dev.10"
 pydantic = "^2.12.5"
 
 [tool.poetry.group.dev.dependencies]
