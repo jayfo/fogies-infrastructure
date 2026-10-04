@@ -6,13 +6,13 @@ from pydantic import BaseModel
 INFRASTRUCTURE_TAGS = {"Project": "fogies-infrastructure"}
 
 
-class InfrastructureVars(BaseModel):
+class InfrastructureRootVars(BaseModel):
     pyfogies_version: str
     tags: dict[str, str] = {}
 
 
 # Variables applied to terraform/infrastructure/.
-INFRASTRUCTURE_VARS = InfrastructureVars(
+INFRASTRUCTURE_VARS = InfrastructureRootVars(
     pyfogies_version=pyfogies_version(version_format=PyfogiesVersionFormat.GIT_TAG),
     tags=INFRASTRUCTURE_TAGS,
 )

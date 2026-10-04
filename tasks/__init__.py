@@ -14,15 +14,15 @@ from fogies.tools.terraform import terraform_tfbackend, terraform_tfvars
 from invoke.collection import Collection
 
 from fogies_infrastructure.backend import (
+    BACKEND_VARS,
     INFRASTRUCTURE_BACKEND_CONFIG,
-    TERRAFORM_BACKEND_VARS,
     BackendRootOutput,
 )
 from fogies_infrastructure.config import FogiesInfrastructureConfig
 from fogies_infrastructure.infrastructure import INFRASTRUCTURE_VARS
 from fogies_infrastructure.pyfogies_tests_backend import (
+    PYFOGIES_TESTS_BACKEND_VARS,
     PYFOGIES_TESTS_INFRASTRUCTURE_BACKEND_CONFIG,
-    PYFOGIES_TESTS_TERRAFORM_BACKEND_VARS,
     PyfogiesTestsBackendRootOutput,
 )
 from fogies_infrastructure.pyfogies_tests_config import (
@@ -116,7 +116,7 @@ namespace.add_collection(
         backend_status_path=TERRAFORM_BACKEND_STATUS_PATH,
         tfvars_factory=lambda: terraform_tfvars(
             path=STAGING_PATH / "backend.tfvars.json",
-            variables=TERRAFORM_BACKEND_VARS,
+            variables=BACKEND_VARS,
         ),
         output_model=BackendRootOutput,
         output_model_get_backend=lambda output: output.backend,
@@ -164,7 +164,7 @@ _collection_pyfogies_tests.add_collection(
         backend_status_path=TERRAFORM_PYFOGIES_TESTS_BACKEND_STATUS_PATH,
         tfvars_factory=lambda: terraform_tfvars(
             path=STAGING_PATH / "pyfogies-tests-backend.tfvars.json",
-            variables=PYFOGIES_TESTS_TERRAFORM_BACKEND_VARS,
+            variables=PYFOGIES_TESTS_BACKEND_VARS,
         ),
         output_model=PyfogiesTestsBackendRootOutput,
         output_model_get_backend=lambda output: output.backend,
