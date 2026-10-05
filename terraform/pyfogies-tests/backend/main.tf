@@ -55,6 +55,5 @@ module "backend" {
   source = "git::https://github.com/fogies/pyfogies.git//terraform/backend?ref=${var.pyfogies_version}"
 
   name   = var.name
-  region = var.region
   states = var.states
 }

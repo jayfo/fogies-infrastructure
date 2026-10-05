@@ -372,27 +372,25 @@ files = [
 
 [[package]]
 name = "fogies"
-version = "0.0.0-dev.9"
+version = "0.0.0.dev10"
 description = ""
 optional = false
-python-versions = ">=3.14,<4.0"
+python-versions = "<4.0,>=3.14"
 groups = ["main"]
-files = []
-develop = true
+files = [
+    {file = "fogies-0.0.0.dev10-py3-none-any.whl", hash = "sha256:07d7ebde38841bcb77c1e85b011a9e9907d03d3884da18d5b2cb5b6d26f03fc8"},
+    {file = "fogies-0.0.0.dev10.tar.gz", hash = "sha256:28f2169a165423875f8399650ec5990dcd1a2d1c47dabaf39cdb2185ce638c63"},
+]
 
 [package.dependencies]
-boto3 = "^1.42.68"
-filelock = "^3.25.2"
-ollama = "^0.6.2"
-psutil = "^7.2.2"
-pydantic = "^2.12.5"
-requests = "~2.33.0"
-tenacity = "^9.1.4"
-tomlkit = "^0.15.1"
-
-[package.source]
-type = "directory"
-url = "../pyfogies"
+boto3 = ">=1.42.68,<2.0.0"
+filelock = ">=3.25.2,<4.0.0"
+ollama = ">=0.6.2,<0.7.0"
+psutil = ">=7.2.2,<8.0.0"
+pydantic = ">=2.12.5,<3.0.0"
+requests = ">=2.33.0,<2.34.0"
+tenacity = ">=9.1.4,<10.0.0"
+tomlkit = ">=0.15.1,<0.16.0"
 
 [[package]]
 name = "h11"
@@ -984,4 +982,4 @@ zstd = ["backports-zstd (>=1.0.0) ; python_version < \"3.14\""]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.14,<4.0"
-content-hash = "473b6d546f94655bd8115c4465aa64d591fc98165a5f33cd6c6b133e9c5cc235"
+content-hash = "73d0d43211aa6573efb2b75a4343b8fbc8807ddbe68ca26326d5ebb5b5e1dc9a"
