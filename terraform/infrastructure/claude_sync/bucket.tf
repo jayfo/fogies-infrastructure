@@ -1,11 +1,28 @@
+data "aws_caller_identity" "current" {}
 data "aws_region" "current" {}
 
+locals {
+  # A bucket in the account regional namespace can only be created by this
+  # account, and can never be re-created by another account. The namespace
+  # requires the account ID and region suffix, which count towards the
+  # 63 character limit.
+  bucket_name = "${var.name}-${data.aws_caller_identity.current.account_id}-${data.aws_region.current.region}-an"
+}
+
 resource "aws_s3_bucket" "claude_sync" {
-  bucket = "${var.name}-bucket-${data.aws_region.current.region}"
+  bucket           = local.bucket_name
+  bucket_namespace = "account-regional"
 
   # The bucket only holds copies of what each machine already has,
   # so destroying it also deletes its contents.
   force_destroy = true
+
+  lifecycle {
+    precondition {
+      condition     = length(local.bucket_name) <= 63
+      error_message = "The bucket name, including the account and region suffix, must be at most 63 characters."
+    }
+  }
 }
 
 # Versioning allows recovery from a bad sync, which would otherwise overwrite or delete.

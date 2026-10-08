@@ -17,9 +17,9 @@ class BackendRootVars(BackendVars):
 # A tenant only needs to declare its own state; it does not need to know
 # about any other state sharing the same backend bucket.
 INFRASTRUCTURE_BACKEND_CONFIG: BackendConfig = BackendConfig.for_state(
-    name=BACKEND_NAME,
+    backend_name=BACKEND_NAME,
     region=BACKEND_REGION,
-    state="infrastructure",
+    state_name="infrastructure",
 )
 
 # Every state sharing the backend bucket. Add a new tenant's BackendConfig
@@ -29,10 +29,10 @@ BACKEND_CONFIGS = [INFRASTRUCTURE_BACKEND_CONFIG]
 
 # Variables applied to terraform/backend/.
 BACKEND_VARS = BackendRootVars(
-    name=BACKEND_NAME,
+    backend_name=BACKEND_NAME,
     pyfogies_version=pyfogies_version(version_format=PyfogiesVersionFormat.GIT_TAG),
     region=BACKEND_REGION,
-    states=[config.state for config in BACKEND_CONFIGS],
+    state_names=[backend_config.state_name for backend_config in BACKEND_CONFIGS],
     tags=BACKEND_TAGS,
 )
 

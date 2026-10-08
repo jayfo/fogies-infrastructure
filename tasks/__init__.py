@@ -130,11 +130,12 @@ namespace.add_collection(
         binary_cache_path=STAGING_BINARY_CACHE_PATH,
         module_path=TERRAFORM_INFRASTRUCTURE_PATH,
         aws_environ_factory=_aws_environ_factory,
-        backend=INFRASTRUCTURE_BACKEND_CONFIG,
+        backend_config=INFRASTRUCTURE_BACKEND_CONFIG,
         backend_status_path=TERRAFORM_BACKEND_STATUS_PATH,
-        tfbackend_factory=lambda: terraform_tfbackend(
+        tfbackend_factory=lambda aws_environ: terraform_tfbackend(
             path=STAGING_PATH / "infrastructure.tfbackend",
-            backend=INFRASTRUCTURE_BACKEND_CONFIG,
+            backend_config=INFRASTRUCTURE_BACKEND_CONFIG,
+            aws_environ=aws_environ,
         ),
         tfvars_factory=lambda: terraform_tfvars(
             path=STAGING_PATH / "infrastructure.tfvars.json",
@@ -178,11 +179,12 @@ _collection_pyfogies_tests.add_collection(
         binary_cache_path=STAGING_BINARY_CACHE_PATH,
         module_path=TERRAFORM_PYFOGIES_TESTS_INFRASTRUCTURE_PATH,
         aws_environ_factory=_pyfogies_tests_aws_environ_factory,
-        backend=PYFOGIES_TESTS_INFRASTRUCTURE_BACKEND_CONFIG,
+        backend_config=PYFOGIES_TESTS_INFRASTRUCTURE_BACKEND_CONFIG,
         backend_status_path=TERRAFORM_PYFOGIES_TESTS_BACKEND_STATUS_PATH,
-        tfbackend_factory=lambda: terraform_tfbackend(
+        tfbackend_factory=lambda aws_environ: terraform_tfbackend(
             path=STAGING_PATH / "pyfogies-tests-infrastructure.tfbackend",
-            backend=PYFOGIES_TESTS_INFRASTRUCTURE_BACKEND_CONFIG,
+            backend_config=PYFOGIES_TESTS_INFRASTRUCTURE_BACKEND_CONFIG,
+            aws_environ=aws_environ,
         ),
         tfvars_factory=lambda: terraform_tfvars(
             path=STAGING_PATH / "pyfogies-tests-infrastructure.tfvars.json",
