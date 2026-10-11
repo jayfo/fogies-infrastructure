@@ -8,6 +8,9 @@ SECRETS_PATH = Path("secrets")
 # Path to the AWS profile secrets configuration file.
 SECRETS_AWS_PATH = SECRETS_PATH / "aws.toml"
 
+# Path to the claude-sync configuration file.
+SECRETS_CLAUDE_SYNC_PATH = SECRETS_PATH / "claude-sync.toml"
+
 # Path to the infrastructure configuration file.
 SECRETS_INFRASTRUCTURE_PATH = SECRETS_PATH / "infrastructure.toml"
 

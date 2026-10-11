@@ -5,6 +5,7 @@ from collections.abc import Generator
 
 import colorama
 import fogies.tasks.access_key
+import fogies.tasks.claude_sync
 import fogies.tasks.format
 import fogies.tasks.lint
 import fogies.tasks.terraform
@@ -33,6 +34,7 @@ from fogies_infrastructure.pyfogies_tests_infrastructure import (
 )
 from tasks.paths import (
     SECRETS_AWS_PATH,
+    SECRETS_CLAUDE_SYNC_PATH,
     SECRETS_INFRASTRUCTURE_PATH,
     SECRETS_PYFOGIES_TESTS_INFRASTRUCTURE_PATH,
     STAGING_BINARY_CACHE_PATH,
@@ -102,6 +104,16 @@ namespace.add_task(fogies.tasks.lint.get_task_lint())
 namespace.add_collection(
     fogies.tasks.access_key.get_collection(
         collection_name="access-key", aws_environ_factory=_aws_environ_factory
+    )
+)
+
+# A collection for setting up and running claude-sync on this machine.
+namespace.add_collection(
+    fogies.tasks.claude_sync.get_collection(
+        collection_name="claude-sync",
+        binary_cache_path=STAGING_BINARY_CACHE_PATH,
+        claude_sync_config_path=SECRETS_CLAUDE_SYNC_PATH,
+        aws_config_path=SECRETS_AWS_PATH,
     )
 )
 
