@@ -372,14 +372,14 @@ files = [
 
 [[package]]
 name = "fogies"
-version = "0.0.0.dev11"
+version = "0.0.0.dev12"
 description = ""
 optional = false
 python-versions = "<4.0,>=3.14"
 groups = ["main"]
 files = [
-    {file = "fogies-0.0.0.dev11-py3-none-any.whl", hash = "sha256:87576d45e06326a6d0d28376f0480847fccc939429b75f6a68bbef1392517197"},
-    {file = "fogies-0.0.0.dev11.tar.gz", hash = "sha256:dcc0f8a8bce3b26fcdbc85863c2a0c6eb5e679161ca04e41c1da6e6540ee3359"},
+    {file = "fogies-0.0.0.dev12-py3-none-any.whl", hash = "sha256:b3db7d38a150692920ada905f2d909876842bcc5a2f010cf60b303a9bbb0d957"},
+    {file = "fogies-0.0.0.dev12.tar.gz", hash = "sha256:613111dc9217680349f8a6a351bab057c3c03a48bc25771db555f293e409acfd"},
 ]
 
 [package.dependencies]
@@ -388,6 +388,7 @@ filelock = ">=3.25.2,<4.0.0"
 ollama = ">=0.6.2,<0.7.0"
 psutil = ">=7.2.2,<8.0.0"
 pydantic = ">=2.12.5,<3.0.0"
+pyrage = ">=1.4.0,<2.0.0"
 requests = ">=2.33.0,<2.34.0"
 tenacity = ">=9.1.4,<10.0.0"
 tomlkit = ">=0.15.1,<0.16.0"
@@ -785,6 +786,21 @@ files = [
 typing-extensions = ">=4.14.1"
 
 [[package]]
+name = "pyrage"
+version = "1.4.0"
+description = ""
+optional = false
+python-versions = ">=3.10"
+groups = ["main"]
+files = [
+    {file = "pyrage-1.4.0-cp310-abi3-macosx_10_12_x86_64.macosx_11_0_arm64.macosx_10_12_universal2.whl", hash = "sha256:bcf4177aea91a9f48951db8001c1385baafbae62cc15d691ef43efebaab6b8db"},
+    {file = "pyrage-1.4.0-cp310-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:f868b360ccd3f836326d42b532fae3e8eb8340a88cca0a39c0ae10fce68f6cc5"},
+    {file = "pyrage-1.4.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:7f4eb0cbc2b4aee5deac9862c47b3895866df5554153951af822e9c581e68558"},
+    {file = "pyrage-1.4.0-cp310-abi3-win_amd64.whl", hash = "sha256:c4a5dcd24a14b5e0d4cccff13649a2b8f1609ad45d6438bb85f35d84b0c8155e"},
+    {file = "pyrage-1.4.0.tar.gz", hash = "sha256:545bf188e8d217ec88c32bc8e8bf56026c8c0b1b1f96d2688cedf1427ab0e827"},
+]
+
+[[package]]
 name = "python-dateutil"
 version = "2.9.0.post0"
 description = "Extensions to the standard Python datetime module"
@@ -982,4 +998,4 @@ zstd = ["backports-zstd (>=1.0.0) ; python_version < \"3.14\""]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.14,<4.0"
-content-hash = "854a0d85e6e51583dbe5931297e16ef24ca82151fb9771da22d811e078d6befd"
+content-hash = "a6ce3fa384bbcd445b2437a9dabc5bbdbc005161511f3b11647a61be1ef28a0e"
