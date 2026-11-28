@@ -30,7 +30,7 @@ pydantic = "^2.12.5"
 basedpyright = "^1.36.1"
 black = "~25.12.0" # Black does not semver.
 invoke = "^2.2.1"
-isort = "^7.0.0"
+isort = "^9.0.2"
 
 [tool.basedpyright]
 typeCheckingMode = "recommended"
