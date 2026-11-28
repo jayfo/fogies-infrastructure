@@ -1,9 +1,8 @@
 """Pydantic model for infrastructure.toml configuration."""
 
-import tomllib
 from pathlib import Path
 
-from fogies.templates import ensure_from_template
+from fogies.config import load_config
 from pydantic import BaseModel
 
 from tasks.paths import TEMPLATE_INFRASTRUCTURE_PATH
@@ -22,12 +21,10 @@ class FogiesInfrastructureConfig(BaseModel):
 
         Created from a template if it doesn't exist yet.
         """
-        ensure_from_template(
+        return load_config(
             path=path,
+            model=FogiesInfrastructureConfig,
             template_factory=lambda: TEMPLATE_INFRASTRUCTURE_PATH.read_text(
                 encoding="utf-8"
             ),
         )
-        with path.open("rb") as f:
-            data = tomllib.load(f)
-        return FogiesInfrastructureConfig.model_validate(data)

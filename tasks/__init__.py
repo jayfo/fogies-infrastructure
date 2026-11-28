@@ -5,6 +5,8 @@ from collections.abc import Generator
 
 import colorama
 import fogies.tasks.access_key
+import fogies.tasks.claude_code
+import fogies.tasks.claude_desktop
 import fogies.tasks.claude_sync
 import fogies.tasks.format
 import fogies.tasks.lint
@@ -104,6 +106,23 @@ namespace.add_task(fogies.tasks.lint.get_task_lint())
 namespace.add_collection(
     fogies.tasks.access_key.get_collection(
         collection_name="access-key", aws_environ_factory=_aws_environ_factory
+    )
+)
+
+# A collection for signing in to Claude Code, and for its sessions.
+namespace.add_collection(
+    fogies.tasks.claude_code.get_collection(
+        collection_name="claude-code",
+        binary_cache_path=STAGING_BINARY_CACHE_PATH,
+    )
+)
+
+# A collection for the sessions that the Claude desktop app lists, and for
+# opening others in it (e.g., sessions synced by claude-sync).
+namespace.add_collection(
+    fogies.tasks.claude_desktop.get_collection(
+        collection_name="claude-desktop",
+        binary_cache_path=STAGING_BINARY_CACHE_PATH,
     )
 )
 

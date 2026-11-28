@@ -10,12 +10,13 @@ output "hosted_zones" {
 }
 
 output "claude_sync" {
-  description = "claude-sync bucket, region and IAM user by person, for the claude-sync secrets file."
+  description = "claude-sync buckets, region and IAM user by person, for the claude-sync secrets file."
   value = {
     for person, claude_sync in module.claude_sync : person => {
-      bucket    = claude_sync.bucket
-      region    = claude_sync.region
-      user_name = claude_sync.user_name
+      bucket           = claude_sync.bucket
+      deletions_bucket = claude_sync.deletions_bucket
+      region           = claude_sync.region
+      user_name        = claude_sync.user_name
     }
   }
 }
