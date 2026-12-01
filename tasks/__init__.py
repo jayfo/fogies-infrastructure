@@ -62,7 +62,7 @@ def _aws_environ_factory() -> Generator[AwsEnviron]:
         path=SECRETS_INFRASTRUCTURE_PATH
     )
     with aws_environ_from_config(
-        config_path=SECRETS_AWS_PATH,
+        aws_config_path=SECRETS_AWS_PATH,
         profile_name=infrastructure_config.aws.profile,
         raise_if_env_exists=False,
     ) as env:
@@ -80,7 +80,7 @@ def _pyfogies_tests_aws_environ_factory() -> Generator[AwsEnviron]:
         path=SECRETS_PYFOGIES_TESTS_INFRASTRUCTURE_PATH
     )
     with aws_environ_from_config(
-        config_path=SECRETS_AWS_PATH,
+        aws_config_path=SECRETS_AWS_PATH,
         profile_name=infrastructure_config.aws.profile,
         raise_if_env_exists=False,
     ) as env:
