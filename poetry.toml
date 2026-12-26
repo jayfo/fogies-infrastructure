@@ -1,2 +1,8 @@
 [virtualenvs]
 in-project = true
+
+[solver]
+# Use a cooldown period to protect against compromised releases.
+min-release-age = 30
+# Allow immediate releases of our underlying library.
+min-release-age-exclude = ["fogies"]
