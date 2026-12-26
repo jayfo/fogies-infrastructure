@@ -6,6 +6,11 @@ REM Require the desired version of Python, while allowing a newer version.
 REM Should be in sync with pyproject.toml.
 set REQUIRED_PYTHON=3.15
 
+REM Require x64 Python, which also runs on Windows ARM64.
+REM Some dependencies do not have a Windows ARM64 wheel.
+set REQUIRED_ARCH_NAME=x64
+set REQUIRED_ARCH_TAG=-64
+
 REM Check if Python Install Manager is installed.
 where py >nul 2>&1
 if %ERRORLEVEL% NEQ 0 (
@@ -18,13 +23,13 @@ if %ERRORLEVEL% NEQ 0 (
 REM Find the required Python. Install if necessary.
 call :find_python
 if not defined PYTHON_EXE (
-    echo Python %REQUIRED_PYTHON% or newer is required.
-    echo Installing Python %REQUIRED_PYTHON%.
-    py install %REQUIRED_PYTHON%
+    echo Python %REQUIRED_PYTHON% or newer ^(%REQUIRED_ARCH_NAME%^) is required.
+    echo Installing Python %REQUIRED_PYTHON% ^(%REQUIRED_ARCH_NAME%^).
+    py install %REQUIRED_PYTHON%%REQUIRED_ARCH_TAG%
     call :find_python
 )
 if not defined PYTHON_EXE (
-    echo Python %REQUIRED_PYTHON% or newer is not available.
+    echo Python %REQUIRED_PYTHON% or newer ^(%REQUIRED_ARCH_NAME%^) is not available.
     echo See DEVELOPMENT.md for instructions.
     pause
     exit /b 1
@@ -59,9 +64,9 @@ exit /b 0
 :find_python
 REM Find a PYTHON_EXE that meets the requirement.
 set PYTHON_EXE=
-REM Prefer the Python that "py" runs by default, which can be newer.
-for /f "tokens=* usebackq" %%i in (`py -c "import sys; sys.version_info[:2] >= tuple(map(int, '%REQUIRED_PYTHON%'.split('.'))) and print(sys.executable)"`) do set PYTHON_EXE=%%i
+REM Prefer the newest installed x64 Python, which can be newer.
+for /f "tokens=* usebackq" %%i in (`py -V:3%REQUIRED_ARCH_TAG% -c "import sys; sys.version_info[:2] >= tuple(map(int, '%REQUIRED_PYTHON%'.split('.'))) and print(sys.executable)" 2^>nul`) do set PYTHON_EXE=%%i
 if defined PYTHON_EXE exit /b
-REM Otherwise use the required version, which is installed but not the default.
-for /f "tokens=* usebackq" %%i in (`py -%REQUIRED_PYTHON% -c "import sys; print(sys.executable)" 2^>nul`) do set PYTHON_EXE=%%i
+REM Otherwise use the exact required version, if installed.
+for /f "tokens=* usebackq" %%i in (`py -V:%REQUIRED_PYTHON%%REQUIRED_ARCH_TAG% -c "import sys; print(sys.executable)" 2^>nul`) do set PYTHON_EXE=%%i
 exit /b
